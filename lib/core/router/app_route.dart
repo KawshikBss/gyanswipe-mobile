@@ -1,0 +1,20 @@
+import 'package:flutter/cupertino.dart';
+import 'package:go_router/go_router.dart';
+
+class AppRoute {
+  final String path;
+  final String name;
+  final String? iconImage;
+  final Widget? page;
+  final Widget Function(BuildContext, GoRouterState, Widget)? builder;
+  final List<AppRoute>? children;
+
+  const AppRoute({
+    required this.path,
+    required this.name,
+    this.iconImage,
+    this.page,
+    this.builder,
+    this.children,
+  });
+}
