@@ -11,6 +11,6 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: SingleChildScrollView(child: widget.child));
+    return Scaffold(body: widget.child);
   }
 }
