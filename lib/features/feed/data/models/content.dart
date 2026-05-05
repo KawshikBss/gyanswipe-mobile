@@ -2,6 +2,7 @@ class Content {
   final int id;
   final String title;
   final String slug;
+  final String? summary;
   final ContentBody body;
   final String? thumbnail;
   final String? type;
@@ -13,6 +14,7 @@ class Content {
     required this.id,
     required this.title,
     required this.slug,
+    this.summary,
     required this.body,
     this.thumbnail,
     this.type,
@@ -26,6 +28,7 @@ class Content {
       id: json['id'],
       title: json['title'],
       slug: json['slug'],
+      summary: json['summary'],
       body: ContentBody(
         blocks: (json['body']['blocks'] as List)
             .map(
@@ -47,6 +50,7 @@ class Content {
       'id': id,
       'title': title,
       'slug': slug,
+      'summary': summary,
       'body': {
         'blocks': body.blocks
             .map((block) => {'type': block.type, 'value': block.value})
