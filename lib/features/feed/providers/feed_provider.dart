@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:gyanswipe_mobile/core/api/api_client.dart';
 import 'package:gyanswipe_mobile/core/models/paginated_state.dart';
@@ -6,13 +7,28 @@ import 'package:gyanswipe_mobile/features/feed/data/sources/feed_remote_data_sou
 import 'package:gyanswipe_mobile/features/feed/domain/repositories/feed_repository.dart';
 import 'package:gyanswipe_mobile/features/feed/domain/usecases/fetch_feed_use_case.dart';
 
+final apiClientProvider = Provider<ApiClient>((ref) {
+  return ApiClient();
+});
+
+final feedRemoteDataSourceProvider = Provider<FeedRemoteDataSource>((ref) {
+  final api = ref.read(apiClientProvider);
+  return FeedRemoteDataSource(api);
+});
+
+final feedRepositoryProvider = Provider<FeedRepository>((ref) {
+  final datasource = ref.read(feedRemoteDataSourceProvider);
+  return FeedRepositoryImpl(datasource);
+});
+
+final fetchFeedUseCaseProvider = Provider<FetchFeedUseCase>((ref) {
+  final repo = ref.read(feedRepositoryProvider);
+  return FetchFeedUseCase(repo);
+});
+
 final feedProvider =
     StateNotifierProvider<FeedNotifier, PaginatedState<Content>>((ref) {
-      final apiClient = ApiClient();
-
-      final dataSource = FeedRemoteDataSource(apiClient);
-      final repo = FeedRepositoryImpl(dataSource);
-      final useCase = FetchFeedUseCase(repo);
+      final useCase = ref.read(fetchFeedUseCaseProvider);
 
       return FeedNotifier(useCase);
     });
