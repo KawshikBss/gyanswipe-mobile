@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:gyanswipe_mobile/features/feed/data/models/content.dart';
+import 'package:gyanswipe_mobile/shared/constants/app_route_paths.dart';
 
 class ContentCard extends StatelessWidget {
   final Content content;
@@ -60,11 +62,10 @@ class ContentCard extends StatelessWidget {
                     ),
                     recognizer: TapGestureRecognizer()
                       ..onTap = () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              'Read more tapped for ${content.title}',
-                            ),
+                        context.push(
+                          AppRoutePaths.content.replaceFirst(
+                            ':id',
+                            content.id.toString(),
                           ),
                         );
                       },
