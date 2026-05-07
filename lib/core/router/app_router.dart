@@ -6,7 +6,7 @@ import 'package:gyanswipe_mobile/shared/constants/app_route_paths.dart';
 final appRouter = GoRouter(
   initialLocation: AppRoutePaths.feed,
   routes: AppRoutes.routes.map((route) {
-    if (route.children!.isNotEmpty) {
+    if (route.children != null && route.children!.isNotEmpty) {
       return ShellRoute(
         builder:
             route.builder ??
@@ -27,10 +27,15 @@ final appRouter = GoRouter(
     return GoRoute(
       path: route.path,
       name: route.name,
-      pageBuilder: (context, state) => NoTransitionPage(
-        key: state.pageKey,
-        child: route.page ?? Placeholder(),
-      ),
+      pageBuilder: (context, state) {
+        if (route.pageBuilder != null) {
+          return route.pageBuilder!(context, state);
+        }
+        return NoTransitionPage(
+          key: state.pageKey,
+          child: route.page ?? Placeholder(),
+        );
+      },
     );
   }).toList(),
 );
