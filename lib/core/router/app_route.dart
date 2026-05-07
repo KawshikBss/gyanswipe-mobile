@@ -7,6 +7,7 @@ class AppRoute {
   final String? iconImage;
   final Widget? page;
   final Widget Function(BuildContext, GoRouterState, Widget)? builder;
+  final Function(BuildContext, GoRouterState)? pageBuilder;
   final List<AppRoute>? children;
 
   const AppRoute({
@@ -15,6 +16,7 @@ class AppRoute {
     this.iconImage,
     this.page,
     this.builder,
+    this.pageBuilder,
     this.children,
   });
 }
