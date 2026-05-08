@@ -1,15 +1,25 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gyanswipe_mobile/features/feed/data/models/content.dart';
+import 'package:gyanswipe_mobile/features/feed/providers/activity_provider.dart';
 import 'package:gyanswipe_mobile/shared/constants/app_route_paths.dart';
 
-class ContentCard extends StatelessWidget {
+class ContentCard extends ConsumerWidget {
   final Content content;
   const ContentCard({super.key, required this.content});
 
+  _handleLike(context, ref) async {
+    final usecase = ref.read(toggleActivityUsecaseProvider);
+    final message = await usecase(contentId: content.id, action: 'like');
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, ref) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       padding: const EdgeInsets.all(16),
@@ -103,7 +113,7 @@ class ContentCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               GestureDetector(
-                onTap: () {},
+                onTap: () => _handleLike(context, ref),
                 child: Icon(Icons.thumb_up_off_alt_rounded, color: Colors.grey),
               ),
               GestureDetector(
