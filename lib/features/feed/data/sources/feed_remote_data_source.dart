@@ -12,9 +12,12 @@ class FeedRemoteDataSource {
 
   FeedRemoteDataSource(this.apiClient);
 
-  Future<PaginatedResponse<Content>> fetchFeeds({int page = 1}) async {
+  Future<PaginatedResponse<Content>> fetchFeeds({
+    int page = 1,
+    required String deviceId,
+  }) async {
     try {
-      final endpoint = '${EndPoints.feed}?page=$page';
+      final endpoint = '${EndPoints.feed}?page=$page&device_id=$deviceId';
       final response = await apiClient.get(endpoint);
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
