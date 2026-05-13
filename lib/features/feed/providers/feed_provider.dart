@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:gyanswipe_mobile/core/api/api_client.dart';
 import 'package:gyanswipe_mobile/core/models/paginated_state.dart';
+import 'package:gyanswipe_mobile/core/services/device_service.dart';
 import 'package:gyanswipe_mobile/features/feed/data/models/content.dart';
 import 'package:gyanswipe_mobile/features/feed/data/sources/feed_remote_data_source.dart';
 import 'package:gyanswipe_mobile/features/feed/domain/repositories/feed_repository.dart';
@@ -45,7 +46,8 @@ class FeedNotifier extends StateNotifier<PaginatedState<Content>> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final res = await fetchFeed(page: 1);
+      final deviceId = await DeviceService.getDeviceId();
+      final res = await fetchFeed(page: 1, deviceId: deviceId);
 
       state = PaginatedState<Content>(
         data: res.data,
@@ -66,9 +68,11 @@ class FeedNotifier extends StateNotifier<PaginatedState<Content>> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
+      final deviceId = await DeviceService.getDeviceId();
+
       final nextPage = state.currentPage + 1;
 
-      final res = await fetchFeed(page: nextPage);
+      final res = await fetchFeed(page: nextPage, deviceId: deviceId);
 
       state = state.copyWith(
         data: [...state.data, ...res.data],
@@ -84,5 +88,17 @@ class FeedNotifier extends StateNotifier<PaginatedState<Content>> {
   /// 🔄 Refresh
   Future<void> refresh() async {
     await fetchInitial();
+  }
+
+  void updatePost(Content updatedPost) {
+    state = state.copyWith(
+      data: state.data.map((item) {
+        if (item.id == updatedPost.id) {
+          return updatedPost;
+        }
+
+        return item;
+      }).toList(),
+    );
   }
 }
