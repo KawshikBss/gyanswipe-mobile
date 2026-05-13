@@ -7,7 +7,10 @@ class FetchFeedUseCase {
 
   FetchFeedUseCase(this.repository);
 
-  Future<PaginatedResponse<Content>> call({int page = 1}) {
-    return repository.fetchFeeds(page: page);
+  Future<PaginatedResponse<Content>> call({
+    int page = 1,
+    required String deviceId,
+  }) {
+    return repository.fetchFeeds(page: page, deviceId: deviceId);
   }
 }
