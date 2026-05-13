@@ -17,7 +17,6 @@ class ContentRemoteDataSource {
       final response = await apiClient.get(endpoint);
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
-        print(json);
         return Content.fromJson(json);
       } else {
         throw ServerFailure('Server error: ${response.statusCode}');
