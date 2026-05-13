@@ -1,3 +1,4 @@
+import 'package:gyanswipe_mobile/features/feed/data/sources/activity_remote_data_source.dart';
 import 'package:gyanswipe_mobile/features/feed/domain/repositories/activity_repository.dart';
 
 class ToggleActivityUseCase {
@@ -5,7 +6,10 @@ class ToggleActivityUseCase {
 
   ToggleActivityUseCase(this.repository);
 
-  Future<String> call({required int contentId, required String action}) {
+  Future<ActiivityResponse> call({
+    required int contentId,
+    required String action,
+  }) {
     return repository.toggleActivity(contentId: contentId, action: action);
   }
 }
