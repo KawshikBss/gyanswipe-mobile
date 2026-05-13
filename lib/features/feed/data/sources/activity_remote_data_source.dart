@@ -6,12 +6,18 @@ import 'package:gyanswipe_mobile/core/api/end_points.dart';
 import 'package:gyanswipe_mobile/core/error/failures.dart';
 import 'package:gyanswipe_mobile/core/services/device_service.dart';
 
+class ActiivityResponse {
+  final String message;
+  final bool active;
+  const ActiivityResponse({required this.message, required this.active});
+}
+
 class ActivityRemoteDataSource {
   final ApiClient apiClient;
 
   ActivityRemoteDataSource(this.apiClient);
 
-  Future<String> toggleActivity({
+  Future<ActiivityResponse> toggleActivity({
     required int contentId,
     required String action,
   }) async {
@@ -25,6 +31,31 @@ class ActivityRemoteDataSource {
           'action': action,
           'device_id': deviceId,
         },
+      );
+      if (response.statusCode == 200) {
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        final message = json['message'] as String;
+        final active = json['active'] as bool;
+        return ActiivityResponse(message: message, active: active);
+      } else {
+        throw ServerFailure('Server error: ${response.statusCode}');
+      }
+    } on SocketException {
+      throw NetworkFailure('No Internet connection');
+    } on FormatException {
+      throw DataParsingFailure('Error parsing data');
+    } catch (e) {
+      throw UnknownFailure(e.toString());
+    }
+  }
+
+  Future<String> trackView({required int contentId}) async {
+    try {
+      final deviceId = await DeviceService.getDeviceId();
+      final endpoint = EndPoints.trackView;
+      final response = await apiClient.post(
+        endpoint,
+        body: {'content_id': contentId, 'device_id': deviceId},
       );
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
