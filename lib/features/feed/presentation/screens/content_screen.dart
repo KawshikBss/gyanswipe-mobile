@@ -1,5 +1,8 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:gyanswipe_mobile/features/feed/providers/activity_provider.dart';
 import 'package:gyanswipe_mobile/features/feed/providers/content_provider.dart';
 
 class ContentScreen extends ConsumerStatefulWidget {
@@ -11,12 +14,48 @@ class ContentScreen extends ConsumerStatefulWidget {
 }
 
 class _ContentScreenState extends ConsumerState<ContentScreen> {
+  late bool _isLiked;
+  late bool _isSaved;
   @override
   void initState() {
     super.initState();
     Future.microtask(() {
       ref.read(contentProvider(widget.contentId).notifier).fetch();
     });
+    _isLiked = false;
+    _isSaved = false;
+  }
+
+  _handleLike(context, ref, state) async {
+    setState(() {
+      _isLiked = !_isLiked;
+    });
+    final usecase = ref.read(toggleActivityUsecaseProvider);
+    final response = await usecase(contentId: state.content.id, action: 'like');
+    if (response.active != _isLiked) {
+      setState(() {
+        _isLiked = response.active;
+      });
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(response.message)));
+  }
+
+  _handleSave(context, ref, state) async {
+    setState(() {
+      _isSaved = !_isSaved;
+    });
+    final usecase = ref.read(toggleActivityUsecaseProvider);
+    final response = await usecase(contentId: state.content.id, action: 'save');
+    if (response.active != _isSaved) {
+      setState(() {
+        _isSaved = response.active;
+      });
+    }
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(response.message)));
   }
 
   @override
@@ -24,8 +63,8 @@ class _ContentScreenState extends ConsumerState<ContentScreen> {
     final state = ref.watch(contentProvider(widget.contentId));
 
     if (state.isLoading && state.content == null) {
-      return const Center(
-        child: CircularProgressIndicator(color: Colors.white),
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator(color: Colors.white)),
       );
     }
 
@@ -34,127 +73,140 @@ class _ContentScreenState extends ConsumerState<ContentScreen> {
     }
 
     if (state.content == null) {
-      return const Center(child: Text('Content not found'));
+      return const Scaffold(body: Center(child: Text('Content not found')));
     }
 
+    setState(() {
+      _isLiked = state.content!.isLiked ?? false;
+      _isSaved = state.content!.isSaved ?? false;
+    });
+
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF212121), Colors.deepOrangeAccent],
-          ),
+      appBar: AppBar(
+        forceMaterialTransparency: true,
+        leading: BackButton(
+          onPressed: () {
+            context.pop();
+          },
         ),
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                BackButton(color: Colors.white),
-                Text(
-                  state.content!.title,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(width: 48),
-              ],
+      ),
+      body: Column(
+        children: [
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              state.content?.title ?? '',
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (state.content?.thumbnail != null)
-                        AspectRatio(
-                          aspectRatio: 16 / 9,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              image: DecorationImage(
-                                image: NetworkImage(state.content!.thumbnail!),
-                                fit: BoxFit.cover,
-                              ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (state.content?.thumbnail != null)
+                    CachedNetworkImage(
+                      imageUrl: state.content!.thumbnail!,
+                      placeholder: (context, url) => Container(
+                        height: 200,
+                        width: double.infinity,
+                        color: Colors.grey[300],
+                        child: const Center(child: CircularProgressIndicator()),
+                      ),
+                      errorWidget: (context, url, error) => Container(
+                        height: 200,
+                        width: double.infinity,
+                        color: Colors.grey[300],
+                        child: const Center(child: Icon(Icons.error)),
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                  if (state.content!.body.blocks.isNotEmpty)
+                    for (var block in state.content!.body.blocks)
+                      if (block.type == 'text')
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            vertical: 10,
+                            horizontal: 8,
+                          ),
+                          child: Text(
+                            block.value,
+                            style: const TextStyle(fontSize: 16),
+                            textAlign: TextAlign.justify,
+                          ),
+                        )
+                      else if (block.type == 'image')
+                        CachedNetworkImage(
+                          imageUrl: block.value,
+                          placeholder: (context, url) => Container(
+                            height: 200,
+                            width: double.infinity,
+                            color: Colors.grey[300],
+                            child: const Center(
+                              child: CircularProgressIndicator(),
                             ),
                           ),
+                          errorWidget: (context, url, error) => Container(
+                            height: 200,
+                            width: double.infinity,
+                            color: Colors.grey[300],
+                            child: const Center(child: Icon(Icons.error)),
+                          ),
                         ),
-                      const SizedBox(height: 16),
-                      Text(
-                        state.content?.title ?? '',
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      if (state.content!.body.blocks.isNotEmpty)
-                        for (var block in state.content!.body.blocks)
-                          if (block.type == 'text')
-                            Padding(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              child: Text(
-                                block.value,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.white70,
-                                ),
-                              ),
-                            )
-                          else if (block.type == 'image')
-                            AspectRatio(
-                              aspectRatio: 16 / 9,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  image: DecorationImage(
-                                    image: NetworkImage(
-                                      'https://images.unsplash.com/photo-1770941633927-b7a15557e0e1?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-                                    ),
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              ),
-                            ),
-                    ],
-                  ),
-                ),
+                ],
               ),
             ),
+          ),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          Padding(
+            padding: const EdgeInsets.only(
+              top: 10,
+              bottom: 40,
+              left: 10,
+              right: 10,
+            ),
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 GestureDetector(
-                  onTap: () {},
+                  onTap: () => _handleLike(context, ref, state),
                   child: Icon(
-                    Icons.thumb_up_off_alt_rounded,
-                    color: Colors.grey,
+                    _isLiked == true
+                        ? Icons.thumb_up_off_alt_rounded
+                        : Icons.thumb_up_off_alt_outlined,
+                    color: _isLiked == true
+                        ? Colors.deepOrangeAccent
+                        : Colors.black,
                   ),
                 ),
+                const SizedBox(width: 20),
                 GestureDetector(
                   onTap: () {},
-                  child: Icon(Icons.bookmark_rounded, color: Colors.grey),
+                  child: Icon(Icons.mode_comment_outlined, color: Colors.black),
                 ),
+                const SizedBox(width: 20),
                 GestureDetector(
                   onTap: () {},
-                  child: Icon(Icons.share_rounded, color: Colors.grey),
+                  child: Icon(Icons.send_outlined, color: Colors.black),
+                ),
+                Spacer(),
+                GestureDetector(
+                  onTap: () => _handleSave(context, ref, state),
+                  child: Icon(
+                    _isSaved == true
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_outline_rounded,
+                    color: _isSaved == true
+                        ? Colors.deepOrangeAccent
+                        : Colors.black,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 40),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

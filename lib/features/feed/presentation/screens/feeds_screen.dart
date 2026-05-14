@@ -55,29 +55,32 @@ class _FeedsScreenState extends ConsumerState<FeedsScreen> {
       onRefresh: () async {
         await ref.read(feedProvider.notifier).refresh();
       },
-      child: ListView.builder(
-        controller: controller,
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        itemCount: state.data.length + 1,
-        itemBuilder: (context, index) {
-          final item = state.data[index];
-          // 🧱 Show posts
-          if (index < state.data.length) {
-            return ContentCard(content: item);
-          }
+      child: Padding(
+        padding: EdgeInsetsGeometry.only(top: 16),
+        child: ListView.builder(
+          controller: controller,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          itemCount: state.data.length + 1,
+          itemBuilder: (context, index) {
+            // 🧱 Show posts
+            if (index < state.data.length) {
+              final item = state.data[index];
+              return ContentCard(content: item);
+            }
 
-          // 🔄 Bottom loader
-          if (state.hasMore) {
-            return const Padding(
-              padding: EdgeInsets.all(16),
-              child: Center(
-                child: CircularProgressIndicator(color: Colors.white),
-              ),
-            );
-          }
+            // 🔄 Bottom loader
+            if (state.hasMore) {
+              return const Padding(
+                padding: EdgeInsets.all(16),
+                child: Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
+              );
+            }
 
-          return const SizedBox();
-        },
+            return const SizedBox();
+          },
+        ),
       ),
     );
   }
