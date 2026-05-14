@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gyanswipe_mobile/features/feed/presentation/widgets/categories_list.dart';
 import 'package:gyanswipe_mobile/features/feed/presentation/widgets/content_card.dart';
 import 'package:gyanswipe_mobile/features/feed/providers/feed_provider.dart';
 
@@ -56,30 +57,38 @@ class _FeedsScreenState extends ConsumerState<FeedsScreen> {
         await ref.read(feedProvider.notifier).refresh();
       },
       child: Padding(
-        padding: EdgeInsetsGeometry.only(top: 16),
-        child: ListView.builder(
-          controller: controller,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          itemCount: state.data.length + 1,
-          itemBuilder: (context, index) {
-            // 🧱 Show posts
-            if (index < state.data.length) {
-              final item = state.data[index];
-              return ContentCard(content: item);
-            }
+        padding: EdgeInsetsGeometry.only(top: 28),
+        child: Column(
+          children: [
+            CategoriesList(),
+            const SizedBox(height: 16),
+            Expanded(
+              child: ListView.builder(
+                controller: controller,
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                itemCount: state.data.length + 1,
+                itemBuilder: (context, index) {
+                  // 🧱 Show posts
+                  if (index < state.data.length) {
+                    final item = state.data[index];
+                    return ContentCard(content: item);
+                  }
 
-            // 🔄 Bottom loader
-            if (state.hasMore) {
-              return const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(
-                  child: CircularProgressIndicator(color: Colors.white),
-                ),
-              );
-            }
+                  // 🔄 Bottom loader
+                  if (state.hasMore) {
+                    return const Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Center(
+                        child: CircularProgressIndicator(color: Colors.white),
+                      ),
+                    );
+                  }
 
-            return const SizedBox();
-          },
+                  return const SizedBox();
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
