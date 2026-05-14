@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:gyanswipe_mobile/core/api/api_client.dart';
+import 'package:gyanswipe_mobile/core/services/device_service.dart';
 import 'package:gyanswipe_mobile/features/feed/data/models/content.dart';
 import 'package:gyanswipe_mobile/features/feed/data/sources/content_remote_data_source.dart';
 import 'package:gyanswipe_mobile/features/feed/domain/repositories/content_repository.dart';
@@ -69,7 +70,8 @@ class ContentNotifier extends StateNotifier<ContentState> {
       state = ContentState(content: cached, isLoading: false);
 
       // 🔥 STEP 2: Fetch fresh data (optional but recommended)
-      final fresh = await repo.getContent(id);
+      final deviceId = await DeviceService.getDeviceId();
+      final fresh = await repo.getContent(id, deviceId);
 
       state = ContentState(content: fresh, isLoading: false);
     } catch (e) {

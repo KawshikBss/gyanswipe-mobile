@@ -6,7 +6,7 @@ class GetContentUseCase {
 
   GetContentUseCase(this.repository);
 
-  Future<Content> call(String id) {
-    return repository.getContent(id);
+  Future<Content> call(String id, String deviceId) {
+    return repository.getContent(id, deviceId);
   }
 }
