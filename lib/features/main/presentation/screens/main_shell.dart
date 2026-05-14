@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gyanswipe_mobile/features/main/presentation/widgets/main_bottom_navigation.dart';
 
 class MainShell extends StatefulWidget {
   final Widget? child;
@@ -11,6 +12,9 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: widget.child);
+    return Scaffold(
+      body: widget.child,
+      bottomNavigationBar: MainBottomNavigation(),
+    );
   }
 }
