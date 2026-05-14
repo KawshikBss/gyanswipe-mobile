@@ -1,7 +1,9 @@
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gyanswipe_mobile/core/router/app_route.dart';
 import 'package:gyanswipe_mobile/features/feed/presentation/screens/content_screen.dart';
 import 'package:gyanswipe_mobile/features/feed/presentation/screens/feeds_screen.dart';
+import 'package:gyanswipe_mobile/features/feed/presentation/screens/saved_screen.dart';
 import 'package:gyanswipe_mobile/features/main/presentation/screens/main_shell.dart';
 import 'package:gyanswipe_mobile/shared/constants/app_route_paths.dart';
 
@@ -24,6 +26,23 @@ class AppRoutes {
   ];
 
   static final List<AppRoute> mainRoutes = [
-    AppRoute(path: AppRoutePaths.feed, name: 'Feed', page: const FeedsScreen()),
+    AppRoute(
+      path: AppRoutePaths.feed,
+      icon: Icons.home_filled,
+      name: 'Feed',
+      page: const FeedsScreen(),
+    ),
+    AppRoute(
+      path: AppRoutePaths.saved,
+      icon: Icons.bookmark_rounded,
+      name: 'Saved',
+      page: const SavedScreen(),
+    ),
+    AppRoute(
+      path: AppRoutePaths.profile,
+      icon: Icons.person,
+      name: 'Profile',
+      page: const FeedsScreen(),
+    ),
   ];
 }
