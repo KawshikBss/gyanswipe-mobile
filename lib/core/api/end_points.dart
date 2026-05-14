@@ -3,4 +3,5 @@ class EndPoints {
   static final String activityToggle = '/activities/toggle';
   static final String trackView = '/activities/view';
   static final String feed = '/feed';
+  static final String saved = '/saved';
 }
