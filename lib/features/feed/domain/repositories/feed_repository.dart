@@ -7,17 +7,30 @@ abstract class FeedRepository {
     int page = 1,
     required String deviceId,
   });
+  Future<PaginatedResponse<Content>> fetchSaved({
+    int page = 1,
+    required String deviceId,
+  });
 }
 
 class FeedRepositoryImpl implements FeedRepository {
   final FeedRemoteDataSource remoteDataSource;
 
   FeedRepositoryImpl(this.remoteDataSource);
+
   @override
   Future<PaginatedResponse<Content>> fetchFeeds({
     int page = 1,
     required String deviceId,
   }) {
     return remoteDataSource.fetchFeeds(page: page, deviceId: deviceId);
+  }
+
+  @override
+  Future<PaginatedResponse<Content>> fetchSaved({
+    int page = 1,
+    required String deviceId,
+  }) {
+    return remoteDataSource.fetchSaved(page: page, deviceId: deviceId);
   }
 }
