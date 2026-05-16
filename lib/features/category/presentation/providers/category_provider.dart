@@ -7,6 +7,7 @@ import 'package:gyanswipe_mobile/features/category/data/models/content_category.
 import 'package:gyanswipe_mobile/features/category/data/sources/category_remote_data_source.dart';
 import 'package:gyanswipe_mobile/features/category/domain/repositories/category_repository.dart';
 import 'package:gyanswipe_mobile/features/category/domain/usecases/fetch_categories_use_case.dart';
+import 'package:gyanswipe_mobile/features/category/domain/usecases/toggle_category_preference_use_case.dart';
 
 final apiClientProvider = Provider<ApiClient>((ref) {
   return ApiClient();
@@ -28,6 +29,12 @@ final fetchCategoriesUseCaseProvider = Provider<FetchCategoriesUseCase>((ref) {
   final repo = ref.read(categoryRepositoryProvider);
   return FetchCategoriesUseCase(repo);
 });
+
+final toggleCategoryPreferenceUseCaseProvider =
+    Provider<ToggleCategoryPreferenceUseCase>((ref) {
+      final repo = ref.read(categoryRepositoryProvider);
+      return ToggleCategoryPreferenceUseCase(repo);
+    });
 
 final categoryProvider =
     StateNotifierProvider<CategoryNotifier, PaginatedState<ContentCategory>>((

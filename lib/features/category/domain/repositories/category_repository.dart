@@ -7,6 +7,9 @@ abstract class CategoryRepository {
     int page = 1,
     required String deviceId,
   });
+  Future<ToggleCategoryResponse> toggleCategoryPreference({
+    required int contentId,
+  });
 }
 
 class CategoryRepositoryImpl implements CategoryRepository {
@@ -21,6 +24,15 @@ class CategoryRepositoryImpl implements CategoryRepository {
     return categoryRemoteDataSource.fetchCategories(
       page: page,
       deviceId: deviceId,
+    );
+  }
+
+  @override
+  Future<ToggleCategoryResponse> toggleCategoryPreference({
+    required int contentId,
+  }) async {
+    return categoryRemoteDataSource.toggleCategoryPreference(
+      contentId: contentId,
     );
   }
 }
