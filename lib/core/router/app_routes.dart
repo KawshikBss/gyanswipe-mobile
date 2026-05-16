@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gyanswipe_mobile/core/router/app_route.dart';
+import 'package:gyanswipe_mobile/features/category/presentation/screens/categories_screen.dart';
 import 'package:gyanswipe_mobile/features/feed/presentation/screens/content_screen.dart';
 import 'package:gyanswipe_mobile/features/feed/presentation/screens/feeds_screen.dart';
+import 'package:gyanswipe_mobile/features/feed/presentation/screens/profile_screen.dart';
 import 'package:gyanswipe_mobile/features/feed/presentation/screens/saved_screen.dart';
+import 'package:gyanswipe_mobile/features/feed/presentation/screens/search_screen.dart';
 import 'package:gyanswipe_mobile/features/main/presentation/screens/main_shell.dart';
 import 'package:gyanswipe_mobile/shared/constants/app_route_paths.dart';
 
@@ -23,6 +26,11 @@ class AppRoutes {
         return NoTransitionPage(child: ContentScreen(contentId: id));
       },
     ),
+    AppRoute(
+      name: 'categories',
+      path: AppRoutePaths.categories,
+      page: CategoriesScreen(),
+    ),
   ];
 
   static final List<AppRoute> mainRoutes = [
@@ -31,6 +39,12 @@ class AppRoutes {
       icon: Icons.home_filled,
       name: 'Feed',
       page: const FeedsScreen(),
+    ),
+    AppRoute(
+      path: AppRoutePaths.search,
+      icon: Icons.search,
+      name: 'Search',
+      page: const SearchScreen(),
     ),
     AppRoute(
       path: AppRoutePaths.saved,
@@ -42,7 +56,7 @@ class AppRoutes {
       path: AppRoutePaths.profile,
       icon: Icons.person,
       name: 'Profile',
-      page: const FeedsScreen(),
+      page: const ProfileScreen(),
     ),
   ];
 }
