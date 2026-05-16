@@ -7,4 +7,5 @@ class EndPoints {
   static final String trackView = '/activities/view';
   static final String feed = '/feed';
   static final String saved = '/saved';
+  static final String search = '/search';
 }
