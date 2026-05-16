@@ -4,6 +4,8 @@ class PaginatedState<T> {
   final bool isLoading;
   final int currentPage;
   final String? error;
+  final String? query;
+  final List<int>? categoryIds;
 
   const PaginatedState({
     required this.data,
@@ -11,6 +13,8 @@ class PaginatedState<T> {
     required this.isLoading,
     required this.currentPage,
     this.error,
+    this.query,
+    this.categoryIds,
   });
 
   PaginatedState<T> copyWith({
@@ -19,6 +23,8 @@ class PaginatedState<T> {
     bool? hasMore,
     bool? isLoading,
     String? error,
+    String? query,
+    List<int>? categoryIds,
   }) {
     return PaginatedState<T>(
       data: data ?? this.data,
@@ -26,6 +32,8 @@ class PaginatedState<T> {
       hasMore: hasMore ?? this.hasMore,
       isLoading: isLoading ?? this.isLoading,
       error: error ?? this.error,
+      query: query ?? this.query,
+      categoryIds: categoryIds ?? this.categoryIds,
     );
   }
 
@@ -35,5 +43,7 @@ class PaginatedState<T> {
     hasMore: true,
     isLoading: false,
     error: null,
+    query: null,
+    categoryIds: null,
   );
 }
