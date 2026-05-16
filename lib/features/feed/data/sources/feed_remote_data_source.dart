@@ -61,4 +61,32 @@ class FeedRemoteDataSource {
       throw UnknownFailure(e.toString());
     }
   }
+
+  Future<PaginatedResponse<Content>> fetchSearchResults({
+    int page = 1,
+    required String deviceId,
+    required String query,
+    List<int> categoryIds = const [],
+  }) async {
+    try {
+      final endpoint =
+          '${EndPoints.search}?page=$page&device_id=$deviceId&query=$query&categories=${categoryIds.join(',')}';
+      final response = await apiClient.get(endpoint);
+      if (response.statusCode == 200) {
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        return PaginatedResponse<Content>.fromJson(
+          json,
+          (item) => Content.fromJson(item),
+        );
+      } else {
+        throw ServerFailure('Server error: ${response.statusCode}');
+      }
+    } on SocketException {
+      throw NetworkFailure('No Internet connection');
+    } on FormatException {
+      throw DataParsingFailure('Error parsing data');
+    } catch (e) {
+      throw UnknownFailure(e.toString());
+    }
+  }
 }

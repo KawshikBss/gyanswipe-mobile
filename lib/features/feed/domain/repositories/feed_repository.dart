@@ -11,6 +11,12 @@ abstract class FeedRepository {
     int page = 1,
     required String deviceId,
   });
+  Future<PaginatedResponse<Content>> fetchSearchResults({
+    int page = 1,
+    required String deviceId,
+    required String query,
+    List<int> categoryIds = const [],
+  });
 }
 
 class FeedRepositoryImpl implements FeedRepository {
@@ -32,5 +38,20 @@ class FeedRepositoryImpl implements FeedRepository {
     required String deviceId,
   }) {
     return remoteDataSource.fetchSaved(page: page, deviceId: deviceId);
+  }
+
+  @override
+  Future<PaginatedResponse<Content>> fetchSearchResults({
+    int page = 1,
+    required String deviceId,
+    required String query,
+    List<int> categoryIds = const [],
+  }) {
+    return remoteDataSource.fetchSearchResults(
+      page: page,
+      deviceId: deviceId,
+      query: query,
+      categoryIds: categoryIds,
+    );
   }
 }
