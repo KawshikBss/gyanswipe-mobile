@@ -11,7 +11,6 @@ class CategoryGrid extends ConsumerStatefulWidget {
 }
 
 class _CategoryGridState extends ConsumerState<CategoryGrid> {
-  final controller = ScrollController();
   @override
   void initState() {
     super.initState();
