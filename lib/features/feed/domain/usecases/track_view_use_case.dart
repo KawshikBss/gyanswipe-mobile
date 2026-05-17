@@ -5,7 +5,15 @@ class TrackViewUseCase {
 
   TrackViewUseCase(this.repository);
 
-  Future<String> call({required int contentId}) {
-    return repository.trackView(contentId: contentId);
+  Future<String> call({
+    required int contentId,
+    int durationSeconds = 0,
+    String source = 'feed',
+  }) {
+    return repository.trackView(
+      contentId: contentId,
+      durationSeconds: durationSeconds,
+      source: source,
+    );
   }
 }

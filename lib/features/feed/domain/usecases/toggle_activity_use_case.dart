@@ -9,7 +9,14 @@ class ToggleActivityUseCase {
   Future<ActiivityResponse> call({
     required int contentId,
     required String action,
+    int durationSeconds = 0,
+    String source = 'feed',
   }) {
-    return repository.toggleActivity(contentId: contentId, action: action);
+    return repository.toggleActivity(
+      contentId: contentId,
+      action: action,
+      durationSeconds: durationSeconds,
+      source: source,
+    );
   }
 }

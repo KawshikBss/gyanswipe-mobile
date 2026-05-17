@@ -20,6 +20,8 @@ class ActivityRemoteDataSource {
   Future<ActiivityResponse> toggleActivity({
     required int contentId,
     required String action,
+    int durationSeconds = 0,
+    String source = 'feed',
   }) async {
     try {
       final deviceId = await DeviceService.getDeviceId();
@@ -30,6 +32,8 @@ class ActivityRemoteDataSource {
           'content_id': contentId,
           'action': action,
           'device_id': deviceId,
+          'duration_seconds': durationSeconds,
+          'source': source,
         },
       );
       if (response.statusCode == 200) {
@@ -49,13 +53,22 @@ class ActivityRemoteDataSource {
     }
   }
 
-  Future<String> trackView({required int contentId}) async {
+  Future<String> trackView({
+    required int contentId,
+    int durationSeconds = 0,
+    String source = 'feed',
+  }) async {
     try {
       final deviceId = await DeviceService.getDeviceId();
       final endpoint = EndPoints.trackView;
       final response = await apiClient.post(
         endpoint,
-        body: {'content_id': contentId, 'device_id': deviceId},
+        body: {
+          'content_id': contentId,
+          'device_id': deviceId,
+          'duration_seconds': durationSeconds,
+          'source': source,
+        },
       );
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;

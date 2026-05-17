@@ -16,14 +16,22 @@ class ContentScreen extends ConsumerStatefulWidget {
 class _ContentScreenState extends ConsumerState<ContentScreen> {
   late bool _isLiked;
   late bool _isSaved;
+  late DateTime _viewStartTime;
+  late dynamic _trackViewUsecase;
   @override
   void initState() {
     super.initState();
+    _trackViewUsecase = ref.read(trackViewUsecaseProvider);
     Future.microtask(() {
       ref.read(contentProvider(widget.contentId).notifier).fetch();
     });
     _isLiked = false;
     _isSaved = false;
+    _viewStartTime = DateTime.now();
+  }
+
+  _getTimeSpent() {
+    return DateTime.now().difference(_viewStartTime).inSeconds;
   }
 
   _handleLike(context, ref, state) async {
@@ -31,7 +39,12 @@ class _ContentScreenState extends ConsumerState<ContentScreen> {
       _isLiked = !_isLiked;
     });
     final usecase = ref.read(toggleActivityUsecaseProvider);
-    final response = await usecase(contentId: state.content.id, action: 'like');
+    final response = await usecase(
+      contentId: state.content.id,
+      action: 'like',
+      durationSeconds: _getTimeSpent(),
+      source: 'details',
+    );
     if (response.active != _isLiked) {
       setState(() {
         _isLiked = response.active;
@@ -47,7 +60,12 @@ class _ContentScreenState extends ConsumerState<ContentScreen> {
       _isSaved = !_isSaved;
     });
     final usecase = ref.read(toggleActivityUsecaseProvider);
-    final response = await usecase(contentId: state.content.id, action: 'save');
+    final response = await usecase(
+      contentId: state.content.id,
+      action: 'save',
+      durationSeconds: _getTimeSpent(),
+      source: 'details',
+    );
     if (response.active != _isSaved) {
       setState(() {
         _isSaved = response.active;
@@ -56,6 +74,21 @@ class _ContentScreenState extends ConsumerState<ContentScreen> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(response.message)));
+  }
+
+  _handleView() {
+    final durationSeconds = _getTimeSpent();
+    _trackViewUsecase(
+      contentId: int.parse(widget.contentId),
+      durationSeconds: durationSeconds,
+      source: 'details',
+    );
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    _handleView();
   }
 
   @override

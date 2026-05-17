@@ -26,11 +26,6 @@ class _ContentCardState extends ConsumerState<ContentCard> {
     _isSaved = widget.content.isSaved ?? false;
   }
 
-  _handleView(context, ref) async {
-    final usecase = ref.read(trackViewUsecaseProvider);
-    await usecase(contentId: widget.content.id);
-  }
-
   _handleLike(context, ref) async {
     setState(() {
       _isLiked = !_isLiked;
@@ -89,7 +84,6 @@ class _ContentCardState extends ConsumerState<ContentCard> {
             widget.content.id.toString(),
           ),
         );
-        _handleView(context, ref);
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -4,9 +4,15 @@ abstract class ActivityRepository {
   Future<ActiivityResponse> toggleActivity({
     required int contentId,
     required String action,
+    int durationSeconds = 0,
+    String source = 'feed',
   });
 
-  Future<String> trackView({required int contentId});
+  Future<String> trackView({
+    required int contentId,
+    int durationSeconds = 0,
+    String source = 'feed',
+  });
 }
 
 class ActivityRepositoryImpl implements ActivityRepository {
@@ -18,15 +24,27 @@ class ActivityRepositoryImpl implements ActivityRepository {
   Future<ActiivityResponse> toggleActivity({
     required int contentId,
     required String action,
+    int durationSeconds = 0,
+    String source = 'feed',
   }) {
     return remoteDatasource.toggleActivity(
       contentId: contentId,
       action: action,
+      durationSeconds: durationSeconds,
+      source: source,
     );
   }
 
   @override
-  Future<String> trackView({required int contentId}) {
-    return remoteDatasource.trackView(contentId: contentId);
+  Future<String> trackView({
+    required int contentId,
+    int durationSeconds = 0,
+    String source = 'feed',
+  }) {
+    return remoteDatasource.trackView(
+      contentId: contentId,
+      durationSeconds: durationSeconds,
+      source: source,
+    );
   }
 }
