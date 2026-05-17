@@ -5,6 +5,7 @@ import 'package:gyanswipe_mobile/features/feed/data/models/content.dart';
 import 'package:gyanswipe_mobile/features/feed/providers/activity_provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gyanswipe_mobile/shared/constants/app_route_paths.dart';
+import 'package:share_plus/share_plus.dart';
 
 class ContentCard extends ConsumerStatefulWidget {
   final Content content;
@@ -66,6 +67,16 @@ class _ContentCardState extends ConsumerState<ContentCard> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(response.message)));
+  }
+
+  _handleShare() async {
+    await SharePlus.instance.share(
+      ShareParams(
+        title: widget.content.title,
+        text:
+            "Check this out: https://gyanswipe.com/content/${widget.content.id}",
+      ),
+    );
   }
 
   @override
@@ -145,7 +156,7 @@ class _ContentCardState extends ConsumerState<ContentCard> {
                       ),
                       const SizedBox(width: 20),
                       GestureDetector(
-                        onTap: () {},
+                        onTap: _handleShare,
                         child: Icon(Icons.send_outlined, color: Colors.black),
                       ),
                       Spacer(),
