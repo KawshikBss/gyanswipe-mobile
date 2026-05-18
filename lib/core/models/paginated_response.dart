@@ -2,16 +2,14 @@ class PaginatedResponse<T> {
   final List<T> data;
   final int currentPage;
   final int lastPage;
-  final String? nextPageUrl;
 
   PaginatedResponse({
     required this.data,
     required this.currentPage,
     required this.lastPage,
-    required this.nextPageUrl,
   });
 
-  bool get hasMore => nextPageUrl != null;
+  bool get hasMore => currentPage < lastPage;
 
   factory PaginatedResponse.fromJson(
     Map<String, dynamic> json,
@@ -23,7 +21,6 @@ class PaginatedResponse<T> {
           .toList(),
       currentPage: json['current_page'],
       lastPage: json['last_page'],
-      nextPageUrl: json['next_page_url'],
     );
   }
 }
