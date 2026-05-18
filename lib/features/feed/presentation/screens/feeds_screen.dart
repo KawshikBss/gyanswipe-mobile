@@ -49,7 +49,12 @@ class _FeedsScreenState extends ConsumerState<FeedsScreen> {
     }
 
     if (state.error != null) {
-      return Center(child: Text(state.error!));
+      return RefreshIndicator(
+        onRefresh: () async {
+          await ref.read(feedProvider.notifier).refresh();
+        },
+        child: Center(child: Text(state.error!)),
+      );
     }
 
     return RefreshIndicator(
