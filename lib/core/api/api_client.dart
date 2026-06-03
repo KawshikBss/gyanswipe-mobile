@@ -1,18 +1,34 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gyanswipe_mobile/core/providers/locale_provider.dart';
 import 'package:http/http.dart' as http;
 
 class ApiClient {
   final http.Client _client;
   final String baseUrl;
   final String? token;
+  final Ref? ref;
 
-  ApiClient({this.baseUrl = 'http://10.0.2.2:8000/api', this.token})
-    : _client = http.Client();
+  ApiClient({
+    this.baseUrl = 'https://gyanswipe.greedchronicles.com/api',
+    this.token,
+    this.ref,
+  }) : _client = http.Client();
 
-  Future<http.Response> get(String endpoint) async {
-    final url = Uri.parse('$baseUrl$endpoint');
+  Future<http.Response> get(
+    String endpoint,
+    Map<String, dynamic>? queryParameters,
+  ) async {
+    String lang = 'en';
+    if (ref != null) {
+      lang = ref!.read(localeProvider).languageCode;
+      queryParameters?['lang'] = lang;
+    }
+    final url = Uri.parse(
+      '$baseUrl$endpoint${queryParameters != null ? '?${queryParameters.entries.map((e) => '${e.key}=${e.value}').join('&')}' : ''}',
+    );
     final headers = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
