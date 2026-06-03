@@ -8,6 +8,8 @@ import 'package:gyanswipe_mobile/features/feed/presentation/screens/profile_scre
 import 'package:gyanswipe_mobile/features/feed/presentation/screens/saved_screen.dart';
 import 'package:gyanswipe_mobile/features/feed/presentation/screens/search_screen.dart';
 import 'package:gyanswipe_mobile/features/main/presentation/screens/main_shell.dart';
+import 'package:gyanswipe_mobile/features/main/presentation/widgets/feed_app_bar.dart';
+import 'package:gyanswipe_mobile/features/main/presentation/widgets/profile_app_bar.dart';
 import 'package:gyanswipe_mobile/shared/constants/app_route_paths.dart';
 
 class AppRoutes {
@@ -15,7 +17,8 @@ class AppRoutes {
     AppRoute(
       name: 'main',
       path: AppRoutePaths.main,
-      builder: (context, state, child) => MainShell(child: child),
+      builder: (context, state, child) =>
+          MainShell(routerState: state, child: child),
       children: mainRoutes,
     ),
     AppRoute(
@@ -39,6 +42,7 @@ class AppRoutes {
       icon: Icons.home_filled,
       name: 'Feed',
       page: const FeedsScreen(),
+      appBar: FeedAppBar(),
     ),
     AppRoute(
       path: AppRoutePaths.search,
@@ -57,6 +61,7 @@ class AppRoutes {
       icon: Icons.person,
       name: 'Profile',
       page: const ProfileScreen(),
+      appBar: const ProfileAppBar(),
     ),
   ];
 }
