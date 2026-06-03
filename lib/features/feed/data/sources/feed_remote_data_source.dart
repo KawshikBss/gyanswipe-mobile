@@ -17,8 +17,11 @@ class FeedRemoteDataSource {
     required String deviceId,
   }) async {
     try {
-      final endpoint = '${EndPoints.feed}?page=$page&device_id=$deviceId';
-      final response = await apiClient.get(endpoint);
+      final endpoint = EndPoints.feed;
+      final response = await apiClient.get(endpoint, {
+        'page': page,
+        'device_id': deviceId,
+      });
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
         return PaginatedResponse<Content>.fromJson(
@@ -42,8 +45,11 @@ class FeedRemoteDataSource {
     required String deviceId,
   }) async {
     try {
-      final endpoint = '${EndPoints.saved}?page=$page&device_id=$deviceId';
-      final response = await apiClient.get(endpoint);
+      final endpoint = EndPoints.saved;
+      final response = await apiClient.get(endpoint, {
+        'page': page,
+        'device_id': deviceId,
+      });
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
         return PaginatedResponse<Content>.fromJson(
@@ -69,9 +75,13 @@ class FeedRemoteDataSource {
     List<int> categoryIds = const [],
   }) async {
     try {
-      final endpoint =
-          '${EndPoints.search}?page=$page&device_id=$deviceId&query=$query&categories=${categoryIds.join(',')}';
-      final response = await apiClient.get(endpoint);
+      final endpoint = EndPoints.search;
+      final response = await apiClient.get(endpoint, {
+        'page': page,
+        'device_id': deviceId,
+        'query': query,
+        'categories': {categoryIds.join(',')},
+      });
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
         return PaginatedResponse<Content>.fromJson(
