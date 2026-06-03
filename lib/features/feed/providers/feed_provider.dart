@@ -9,7 +9,7 @@ import 'package:gyanswipe_mobile/features/feed/domain/repositories/feed_reposito
 import 'package:gyanswipe_mobile/features/feed/domain/usecases/fetch_feed_use_case.dart';
 
 final apiClientProvider = Provider<ApiClient>((ref) {
-  return ApiClient();
+  return ApiClient(ref: ref);
 });
 
 final feedRemoteDataSourceProvider = Provider<FeedRemoteDataSource>((ref) {
