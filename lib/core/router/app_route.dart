@@ -6,6 +6,7 @@ class AppRoute {
   final String name;
   final IconData? icon;
   final String? iconImage;
+  final Widget? appBar;
   final Widget? page;
   final Widget Function(BuildContext, GoRouterState, Widget)? builder;
   final Function(BuildContext, GoRouterState)? pageBuilder;
@@ -16,6 +17,7 @@ class AppRoute {
     required this.name,
     this.icon,
     this.iconImage,
+    this.appBar,
     this.page,
     this.builder,
     this.pageBuilder,
