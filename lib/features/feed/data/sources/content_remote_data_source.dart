@@ -13,8 +13,8 @@ class ContentRemoteDataSource {
 
   Future<Content> getContent(String id, String deviceId) async {
     try {
-      final endpoint = '${EndPoints.contents}/$id?device_id=$deviceId';
-      final response = await apiClient.get(endpoint);
+      final endpoint = '${EndPoints.contents}/$id';
+      final response = await apiClient.get(endpoint, {'device_id': deviceId});
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
         return Content.fromJson(json);

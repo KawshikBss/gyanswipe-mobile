@@ -22,8 +22,11 @@ class CategoryRemoteDataSource {
     required String deviceId,
   }) async {
     try {
-      final endpoint = '${EndPoints.categories}?page=$page&device_id=$deviceId';
-      final response = await apiClient.get(endpoint);
+      final endpoint = EndPoints.categories;
+      final response = await apiClient.get(endpoint, {
+        'page': page,
+        'device_id': deviceId,
+      });
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
         return PaginatedResponse<ContentCategory>.fromJson(
